@@ -125,6 +125,7 @@ install -dm0755 \
     %{buildroot}/etc/profile.d \
     %{buildroot}/etc/yum.repos.d \
     %{buildroot}/home \
+    %{buildroot}/mnt \
     %{buildroot}/proc \
     %{buildroot}/run \
     %{buildroot}/sys \
@@ -352,6 +353,7 @@ env -i \
 %dir /home
 /lib
 /lib64
+%dir /mnt
 %dir /proc
 %attr(0700,root,root) %dir /root
 %dir /run
