@@ -120,10 +120,9 @@ install -dm0755 \
     %{buildroot}/etc \
     %{buildroot}/etc/dnf \
     %{buildroot}/etc/dnf/protected.d \
-    %{buildroot}/etc/pki/rpm-gpg \
+    %{buildroot}/etc/dnf/repos.d \
     %{buildroot}/etc/ld.so.conf.d \
     %{buildroot}/etc/profile.d \
-    %{buildroot}/etc/yum.repos.d \
     %{buildroot}/home \
     %{buildroot}/mnt \
     %{buildroot}/proc \
@@ -139,6 +138,7 @@ install -dm0755 \
     %{buildroot}%{_datadir}/dnf5 \
     %{buildroot}%{_datadir}/dnf5/libdnf.conf.d \
     %{buildroot}%{_datadir}/dnf5/repos.d \
+    %{buildroot}%{_datadir}/pki/rpm-gpg \
     %{buildroot}/var \
     %{buildroot}/var/cache \
     %{buildroot}/var/cache/ldconfig \
@@ -281,15 +281,15 @@ install -pm0644 %{_datadir}/dnf5/libdnf.conf.d/20-fedora-defaults.conf \
 for key in \
     RPM-GPG-KEY-fedora-%{version}-primary \
     RPM-GPG-KEY-fedora-%{version}-%{_arch}; do
-    test -e "/etc/pki/rpm-gpg/${key}"
-    cp -aL "/etc/pki/rpm-gpg/${key}" "%{buildroot}/etc/pki/rpm-gpg/${key}"
+    test -e "%{_datadir}/pki/rpm-gpg/${key}"
+    cp -a "%{_datadir}/pki/rpm-gpg/${key}" "%{buildroot}%{_datadir}/pki/rpm-gpg/${key}"
 done
 
 # DNF5 reads this distribution repository directory inside --installroot.
 # Keep only the enabled Fedora package sources from fedora-repos.
 for repo in fedora.repo fedora-updates.repo; do
-    test -f "/etc/yum.repos.d/${repo}"
-    install -pm0644 "/etc/yum.repos.d/${repo}" \
+    test -f "%{_datadir}/dnf5/repos.d/${repo}"
+    install -pm0644 "%{_datadir}/dnf5/repos.d/${repo}" \
         "%{buildroot}%{_datadir}/dnf5/repos.d/${repo}"
 done
 
@@ -305,7 +305,7 @@ done
 
 %check
 test -s %{buildroot}%{_prefix}/lib/locale/C.utf8/LC_CTYPE
-test -s %{buildroot}/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-%{_arch}
+test -s %{buildroot}%{_datadir}/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-%{_arch}
 test -s %{buildroot}%{_datadir}/dnf5/libdnf.conf.d/20-fedora-defaults.conf
 
 # Run the staged shell with the staged loader and libraries.  This catches an
@@ -322,10 +322,7 @@ env -i \
 %dir /etc
 %dir /etc/dnf
 %dir /etc/dnf/protected.d
-%dir /etc/pki
-%dir /etc/pki/rpm-gpg
-/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-primary
-/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-%{_arch}
+%dir /etc/dnf/repos.d
 %config(noreplace) /etc/bashrc
 %config(noreplace) /etc/group
 %config(noreplace) /etc/gshadow
@@ -341,7 +338,6 @@ env -i \
 %config(noreplace) /etc/passwd
 %config(noreplace) /etc/profile
 %dir /etc/profile.d
-%dir /etc/yum.repos.d
 %config(noreplace) /etc/resolv.conf
 /etc/fedora-release
 /etc/redhat-release
@@ -380,6 +376,10 @@ env -i \
 %dir %{_datadir}/dnf5
 %{_datadir}/dnf5/libdnf.conf.d
 %{_datadir}/dnf5/repos.d
+%dir %{_datadir}/pki
+%dir %{_datadir}/pki/rpm-gpg
+%{_datadir}/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-primary
+%{_datadir}/pki/rpm-gpg/RPM-GPG-KEY-fedora-%{version}-%{_arch}
 %{_datadir}/terminfo
 %dir %{_datadir}/zoneinfo
 %{_datadir}/zoneinfo/UTC
