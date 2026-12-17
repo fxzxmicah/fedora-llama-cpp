@@ -1,0 +1,8 @@
+libdir=@libdir@
+includedir=@includedir@
+
+Name: @library@
+Description: NVIDIA CUDA @library@ library
+Version: @version@
+Libs: -L${libdir}@stubdir@ -l@library@
+Cflags: -I${includedir}

@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Tools
         run: |
-          rm /etc/yum.repos.d/fedora-cisco-openh264.repo
+          rm /usr/share/dnf5/repos.d/fedora-cisco-openh264.repo
           dnf install -y rpmdevtools ccache createrepo_c
 
       - name: Create Local Repo
@@ -69,15 +69,12 @@ jobs:
       - name: Build Dep RPM
         if: env.build
         run: |
-          dnf config-manager addrepo --from-repofile=https://developer.download.nvidia.com/compute/cuda/repos/fedora${{ github.ref_name }}/x86_64/cuda-fedora${{ github.ref_name }}.repo
           for package in ${build}; do
             dnf --refresh builddep -y SPECS/${package}.spec
             spectool --define "_topdir ${GITHUB_WORKSPACE}" --sourcedir --get-files SPECS/${package}.spec
             rpmbuild --define "_topdir ${GITHUB_WORKSPACE}" -bb SPECS/${package}.spec
             createrepo --update RPMS
           done
-          dnf remove -y --installed-from-repo="*cuda*" "*"
-          rm /etc/yum.repos.d/*cuda*.repo
 
       - name: Build RPM
         run: |
